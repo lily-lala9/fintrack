@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">
+      <i class="ti ti-chart-pie" style="color:white;font-size:18px;"></i>
+    </div>
+    <span class="sidebar-logo-text">FinTrack</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">MENU</div>
+    <a href="{{ url_for('transactions.index') }}" class="sidebar-link">
+      <i class="ti ti-layout-dashboard"></i><span>Dashboard</span>
+    </a>
+    <a href="{{ url_for('transactions.list_transactions') }}" class="sidebar-link">
+      <i class="ti ti-arrows-exchange"></i><span>Transaksi</span>
+    </a>
+    <a href="{{ url_for('budget.index') }}" class="sidebar-link">
+      <i class="ti ti-wallet"></i><span>Budget</span>
+    </a>
+    <a href="{{ url_for('goals.index') }}" class="sidebar-link">
+      <i class="ti ti-target"></i><span>Goals</span>
+    </a>
+    <a href="{{ url_for('ai_advisor.index') }}" class="sidebar-link active">
+      <i class="ti ti-sparkles"></i><span>AI Advisor</span>
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">{{ current_user.name[0].upper() }}</div>
+      <div>
+        <div style="color:white;font-size:12px;font-weight:500;">{{ current_user.name }}</div>
+        <div style="color:rgba(255,255,255,0.4);font-size:10px;">Personal Account</div>
+      </div>
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()">
+      <i class="ti ti-moon" id="theme-icon"></i>
+      <span id="theme-label">Dark Mode</span>
+    </button>
+    <a href="{{ url_for('auth.logout') }}" class="sidebar-link" style="margin-bottom:0;">
+      <i class="ti ti-logout"></i><span>Logout</span>
+    </a>
+  </div>
+</div>
+
+<div class="main-content" style="display:flex;flex-direction:column;height:100vh;padding-bottom:0;">
+  <h4 class="page-title">AI Financial Advisor</h4>
+  <p class="page-subtitle">Powered by Gemini AI — tanya apapun soal keuanganmu</p>
+
+  <!-- Quick Questions -->
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
+  <button class="ft-btn" onclick="sendQuick('Analisis pola pengeluaran saya dan berikan rekomendasi')" style="background:var(--accent-light);color:var(--accent);font-size:12px;padding:7px 14px;">
+    <i class="ti ti-chart-bar" style="font-size:13px;"></i> Analisis pengeluaran
+  </button>
+  <button class="ft-btn" onclick="sendQuick('Jelaskan metode budgeting 50/30/20 dan apakah cocok untuk kondisi keuangan saya?')" style="background:var(--income-bg);color:var(--income-text);font-size:12px;padding:7px 14px;">
+    <i class="ti ti-book" style="font-size:13px;"></i> Edukasi budgeting
+  </button>
+  <button class="ft-btn" onclick="sendQuick('Kapan saya bisa mencapai semua goals saya? Berikan estimasi dan tips mempercepat')" style="background:#fef9c3;color:#854d0e;font-size:12px;padding:7px 14px;">
+    <i class="ti ti-target" style="font-size:13px;"></i> Prediksi goals
+  </button>
+  <button class="ft-btn" onclick="sendQuick('Saya ingin mulai investasi, apa yang harus saya ketahui sebagai pemula?')" style="background:var(--expense-bg);color:var(--expense-text);font-size:12px;padding:7px 14px;">
+    <i class="ti ti-trending-up" style="font-size:13px;"></i> Mulai investasi
+  </button>
+  <button class="ft-btn" onclick="sendQuick('Berapa dana darurat yang ideal untuk kondisi keuangan saya?')" style="background:var(--accent-soft);color:var(--accent);font-size:12px;padding:7px 14px;">
+    <i class="ti ti-shield" style="font-size:13px;"></i> Dana darurat
+  </button>
+</div>
+
+  <!-- Chat Box -->
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+  <span style="font-size:12px;color:var(--text-muted);">
+    {% if chat_history %}{{ (chat_history|length // 2) }} pesan tersimpan{% endif %}
+  </span>
+  {% if chat_history %}
+  <button onclick="clearChat()" style="font-size:11px;color:var(--expense-text);background:var(--expense-bg);border:none;padding:4px 10px;border-radius:8px;cursor:pointer;">
+    <i class="ti ti-trash" style="font-size:11px;"></i> Hapus chat
+  </button>
+  {% endif %}
+</div>
+
+<div class="ft-card" id="chat-box" style="flex:1;overflow-y:auto;min-height:300px;max-height:calc(100vh - 300px);margin-bottom:16px;">
+  {% if not chat_history %}
+  <div style="text-align:center;color:var(--text-muted);padding:40px 0;font-size:13px;">
+    <i class="ti ti-sparkles" style="font-size:28px;display:block;margin-bottom:8px;color:var(--accent);"></i>
+    Halo! Saya FinBot, AI Advisor kamu.<br>Tanya apapun soal keuanganmu!
+  </div>
+  {% endif %}
+</div>
+
+  <!-- Input -->
+  <div class="ft-card" style="display:flex;gap:10px;padding:12px;margin-bottom:28px;">
+    <input type="text" id="user-input" class="ft-input" style="flex:1;"
+           placeholder="Tanya sesuatu... (e.g. Berapa pengeluaran makananku?)"
+           onkeypress="if(event.key==='Enter') sendMessage()">
+    <button class="ft-btn" onclick="sendMessage()" style="padding:9px 20px;">
+      <i class="ti ti-send" style="font-size:16px;"></i>
+    </button>
+  </div>
+</div>
+
+<script>
+let chatHistory = [];
+
+// Render history dari server saat halaman load
+document.addEventListener('DOMContentLoaded', function() {
+  const serverHistory = {{ chat_history | tojson }};
+  if (serverHistory.length > 0) {
+    serverHistory.forEach(h => {
+      appendMessage(h.role === 'user' ? 'user' : 'bot', h.text);
+      chatHistory.push(h);
+    });
+  }
+});
+
+async function clearChat() {
+  await fetch('/ai/clear', { method: 'POST' });
+  document.getElementById('chat-box').innerHTML = `
+    <div style="text-align:center;color:var(--text-muted);padding:40px 0;font-size:13px;">
+      <i class="ti ti-sparkles" style="font-size:28px;display:block;margin-bottom:8px;color:var(--accent);"></i>
+      Halo! Saya FinBot, AI Advisor kamu.<br>Tanya apapun soal keuanganmu!
+    </div>
+  `;
+  chatHistory = [];
+  location.reload();
+}
+
+function appendMessage(sender, text) {
+  const box = document.getElementById('chat-box');
+  const isUser = sender === 'user';
+  const div = document.createElement('div');
+  div.className = `d-flex ${isUser ? 'justify-content-end' : 'justify-content-start'} mb-3`;
+
+  let content = text;
+  if (!isUser) {
+    content = text
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/^\* /gm, '• ')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/\n\n/g, '<br><br>')
+      .replace(/\n/g, '<br>')
+      .replace(/^\d+\.\s/gm, '<br>• ');
+  }
+
+  div.innerHTML = `
+    <div style="
+      max-width:75%;padding:12px 16px;
+      border-radius:${isUser ? '16px 16px 4px 16px' : '16px 16px 16px 4px'};
+      background:${isUser ? 'linear-gradient(135deg,#7c3aed,#6d28d9)' : 'var(--bg-main)'};
+      color:${isUser ? '#fff' : 'var(--text-primary)'};
+      font-size:13px;line-height:1.6;
+      border:${isUser ? 'none' : '1px solid var(--border-color)'};
+      box-shadow:var(--shadow);
+    ">${content}</div>
+  `;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+function appendTyping() {
+  const box = document.getElementById('chat-box');
+  const div = document.createElement('div');
+  div.id = 'typing-indicator';
+  div.className = 'd-flex justify-content-start mb-3';
+  div.innerHTML = `
+    <div style="padding:12px 16px;border-radius:16px 16px 16px 4px;background:var(--bg-main);border:1px solid var(--border-color);font-size:13px;color:var(--text-muted);">
+      <i class="ti ti-loader" style="animation:spin 1s linear infinite;display:inline-block;margin-right:6px;"></i> Menganalisis...
+    </div>
+  `;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+async function sendMessage() {
+  const input = document.getElementById('user-input');
+  const message = input.value.trim();
+  if (!message) return;
+
+  appendMessage('user', message);
+  input.value = '';
+  appendTyping();
+
+  try {
+    const response = await fetch('/ai/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ message })
+    });
+    const data = await response.json();
+    document.getElementById('typing-indicator')?.remove();
+    appendMessage('bot', data.reply);
+    chatHistory.push({ role: 'user', text: message });
+    chatHistory.push({ role: 'bot', text: data.reply });
+  } catch (err) {
+    document.getElementById('typing-indicator')?.remove();
+    appendMessage('bot', 'Maaf, terjadi error. Coba lagi ya!');
+  }
+}
+
+function sendQuick(text) {
+  document.getElementById('user-input').value = text;
+  sendMessage();
+}
+</script>
+
+<style>
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+</style>
+{% endblock %}

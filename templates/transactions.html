@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">
+      <i class="ti ti-chart-pie" style="color:white;font-size:18px;"></i>
+    </div>
+    <span class="sidebar-logo-text">FinTrack</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">MENU</div>
+    <a href="{{ url_for('transactions.index') }}" class="sidebar-link">
+      <i class="ti ti-layout-dashboard"></i><span>Dashboard</span>
+    </a>
+    <a href="{{ url_for('transactions.list_transactions') }}" class="sidebar-link active">
+      <i class="ti ti-arrows-exchange"></i><span>Transaksi</span>
+    </a>
+    <a href="{{ url_for('budget.index') }}" class="sidebar-link">
+      <i class="ti ti-wallet"></i><span>Budget</span>
+    </a>
+    <a href="{{ url_for('goals.index') }}" class="sidebar-link">
+      <i class="ti ti-target"></i><span>Goals</span>
+    </a>
+    <a href="{{ url_for('ai_advisor.index') }}" class="sidebar-link">
+      <i class="ti ti-sparkles"></i><span>AI Advisor</span>
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">{{ current_user.name[0].upper() }}</div>
+      <div>
+        <div style="color:white;font-size:12px;font-weight:500;">{{ current_user.name }}</div>
+        <div style="color:rgba(255,255,255,0.4);font-size:10px;">Personal Account</div>
+      </div>
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()">
+      <i class="ti ti-moon" id="theme-icon"></i>
+      <span id="theme-label">Dark Mode</span>
+    </button>
+    <a href="{{ url_for('auth.logout') }}" class="sidebar-link" style="margin-bottom:0;">
+      <i class="ti ti-logout"></i><span>Logout</span>
+    </a>
+  </div>
+</div>
+
+<div class="main-content">
+  <h4 class="page-title">Transaksi</h4>
+  <p class="page-subtitle">Catat pemasukan dan pengeluaranmu</p>
+
+  <!-- Form Tambah -->
+  <div class="ft-card mb-4">
+    <div class="ft-card-title">
+      <i class="ti ti-plus"></i> Tambah Transaksi
+    </div>
+    <form method="POST">
+      <div class="row g-2">
+        <div class="col-md-2">
+          <select name="type" class="ft-input">
+            <option value="expense">💸 Pengeluaran</option>
+            <option value="income">💰 Pemasukan</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select name="category" class="ft-input">
+            {% for cat in categories %}
+            <option>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-2">
+          <input type="number" name="amount" class="ft-input" placeholder="Jumlah (Rp)" required>
+        </div>
+        <div class="col-md-2">
+          <input type="date" name="date" class="ft-input" value="{{ now.strftime('%Y-%m-%d') }}" required>
+        </div>
+        <div class="col-md-2">
+          <input type="text" name="note" class="ft-input" placeholder="Catatan">
+        </div>
+        <div class="col-md-1">
+          <button type="submit" class="ft-btn w-100">+</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- List Transaksi -->
+  <div class="ft-card">
+    <div class="ft-card-title">
+      <i class="ti ti-list"></i> Riwayat Transaksi
+    </div>
+    {% if transactions %}
+      {% for t in transactions %}
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border-color);">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="stat-icon" style="background:{% if t.type=='income' %}var(--income-bg){% else %}var(--expense-bg){% endif %};">
+            <i class="ti {% if t.type=='income' %}ti-arrow-down-left{% else %}ti-arrow-up-right{% endif %}" style="color:{% if t.type=='income' %}var(--income-text){% else %}var(--expense-text){% endif %};font-size:16px;"></i>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:13px;font-weight:600;color:var(--text-primary);">{{ t.category }}</span>
+              <span class="ft-badge {% if t.type=='income' %}ft-badge-income{% else %}ft-badge-expense{% endif %}">
+                {{ 'Pemasukan' if t.type=='income' else 'Pengeluaran' }}
+              </span>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">{{ t.note or '-' }} · {{ t.date.strftime('%d %b %Y') }}</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:16px;">
+          <span style="font-size:14px;font-weight:700;color:{% if t.type=='income' %}var(--income-text){% else %}var(--expense-text){% endif %};">
+            {% if t.type=='income' %}+{% else %}-{% endif %}Rp {{ "{:,.0f}".format(t.amount) }}
+          </span>
+          <a href="{{ url_for('transactions.delete_transaction', id=t.id) }}"
+             onclick="return confirm('Hapus transaksi ini?')"
+             style="width:30px;height:30px;border-radius:8px;background:var(--expense-bg);display:flex;align-items:center;justify-content:center;text-decoration:none;">
+            <i class="ti ti-trash" style="color:var(--expense-text);font-size:14px;"></i>
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div style="text-align:center;color:var(--text-muted);padding:40px 0;font-size:13px;">
+        <i class="ti ti-receipt" style="font-size:32px;display:block;margin-bottom:8px;color:var(--border-color);"></i>
+        Belum ada transaksi.
+      </div>
+    {% endif %}
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:16px;margin-top:8px;border-top:1px solid var(--border-color);">
+      <span style="font-size:12px;color:var(--text-muted);">
+        Menampilkan {{ ((pagination.page - 1) * 10) + 1 }}–{{ [pagination.page * 10, pagination.total] | min }} dari {{ pagination.total }} transaksi
+      </span>
+      <div style="display:flex;gap:6px;">
+        {% if pagination.has_prev %}
+        <a href="{{ url_for('transactions.list_transactions', page=pagination.prev_num) }}"
+           style="padding:6px 12px;border-radius:8px;background:var(--bg-main);border:1px solid var(--border-color);font-size:12px;color:var(--text-primary);text-decoration:none;display:flex;align-items:center;gap:4px;">
+          <i class="ti ti-chevron-left" style="font-size:13px;"></i> Prev
+        </a>
+        {% endif %}
+
+        {% for p in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=1) %}
+          {% if p %}
+            <a href="{{ url_for('transactions.list_transactions', page=p) }}"
+               style="padding:6px 12px;border-radius:8px;font-size:12px;text-decoration:none;
+               {% if p == pagination.page %}
+               background:linear-gradient(135deg,#7c3aed,#6d28d9);color:white;border:none;
+               {% else %}
+               background:var(--bg-main);border:1px solid var(--border-color);color:var(--text-primary);
+               {% endif %}">
+              {{ p }}
+            </a>
+          {% else %}
+            <span style="padding:6px 4px;font-size:12px;color:var(--text-muted);">...</span>
+          {% endif %}
+        {% endfor %}
+
+        {% if pagination.has_next %}
+        <a href="{{ url_for('transactions.list_transactions', page=pagination.next_num) }}"
+           style="padding:6px 12px;border-radius:8px;background:var(--bg-main);border:1px solid var(--border-color);font-size:12px;color:var(--text-primary);text-decoration:none;display:flex;align-items:center;gap:4px;">
+          Next <i class="ti ti-chevron-right" style="font-size:13px;"></i>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinTrack</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <style>
+    /*CSS VARIABLES*/
+    :root {
+      --bg-main: #f4f6fb;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8f9ff;
+      --bg-sidebar: linear-gradient(180deg, #1e1b4b 0%, #2d1b69 100%);
+      --bg-sidebar-active: rgba(139,92,246,0.2);
+      --border-sidebar-active: rgba(139,92,246,0.4);
+      --text-primary: #1e1b4b;
+      --text-secondary: #64748b;
+      --text-muted: #94a3b8;
+      --border-color: #e8eaf6;
+      --accent: #7c3aed;
+      --accent-light: #ede9fe;
+      --accent-soft: rgba(124,58,237,0.1);
+      --income-bg: #dcfce7;
+      --income-text: #16a34a;
+      --expense-bg: #fee2e2;
+      --expense-text: #dc2626;
+      --shadow: 0 1px 8px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+      --sidebar-text: rgba(255,255,255,0.65);
+      --sidebar-text-active: #ffffff;
+      --sidebar-icon: rgba(255,255,255,0.4);
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #0f0f1a;
+      --bg-card: #1a1a2e;
+      --bg-card-hover: #1e1e35;
+      --bg-sidebar: linear-gradient(180deg, #0d0b1e 0%, #1a0f35 100%);
+      --bg-sidebar-active: rgba(139,92,246,0.25);
+      --border-sidebar-active: rgba(139,92,246,0.5);
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-color: #2a2a45;
+      --accent: #8b5cf6;
+      --accent-light: rgba(139,92,246,0.15);
+      --accent-soft: rgba(139,92,246,0.1);
+      --income-bg: rgba(22,163,74,0.15);
+      --income-text: #4ade80;
+      --expense-bg: rgba(220,38,38,0.15);
+      --expense-text: #f87171;
+      --shadow: 0 1px 8px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+      --sidebar-text: rgba(255,255,255,0.55);
+      --sidebar-text-active: #ffffff;
+      --sidebar-icon: rgba(255,255,255,0.3);
+    }
+
+    /* ===================== BASE ===================== */
+    * { box-sizing: border-box; }
+    body {
+      background: var(--bg-main);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      transition: background 0.3s ease, color 0.3s ease;
+      margin: 0;
+    }
+
+    /*SIDEBAR*/
+    .sidebar {
+      width: 220px;
+      min-height: 100vh;
+      background: var(--bg-sidebar);
+      position: fixed;
+      top: 0; left: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-logo {
+      padding: 24px 20px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sidebar-logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .sidebar-logo-text {
+      color: white;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+    .sidebar-nav { padding: 16px 12px; flex: 1; }
+    .sidebar-section-label {
+      font-size: 10px;
+      color: rgba(255,255,255,0.3);
+      font-weight: 600;
+      letter-spacing: 1px;
+      padding: 0 8px;
+      margin-bottom: 8px;
+    }
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      text-decoration: none;
+      margin-bottom: 4px;
+      transition: all 0.2s;
+      border: 1px solid transparent;
+    }
+    .sidebar-link:hover {
+      background: rgba(255,255,255,0.07);
+      border-color: rgba(255,255,255,0.08);
+    }
+    .sidebar-link.active {
+      background: var(--bg-sidebar-active);
+      border-color: var(--border-sidebar-active);
+    }
+    .sidebar-link i {
+      font-size: 18px;
+      color: var(--sidebar-icon);
+      transition: color 0.2s;
+    }
+    .sidebar-link.active i { color: #a78bfa; }
+    .sidebar-link span {
+      font-size: 13px;
+      color: var(--sidebar-text);
+      font-weight: 400;
+    }
+    .sidebar-link.active span {
+      color: var(--sidebar-text-active);
+      font-weight: 500;
+    }
+    .sidebar-footer {
+      padding: 16px 12px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .sidebar-user {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      margin-bottom: 8px;
+    }
+    .sidebar-avatar {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; color: white;
+    }
+
+    /*CARDS*/
+    .ft-card {
+      background: var(--bg-card);
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .ft-card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .ft-card-title i { color: var(--accent); font-size: 17px; }
+
+    /*STAT CARDS*/
+    .stat-icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    /*MAIN CONTENT*/
+    .main-content {
+      margin-left: 220px;
+      min-height: 100vh;
+      padding: 28px;
+      background: var(--bg-main);
+      transition: background 0.3s;
+    }
+    .page-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin: 0 0 4px;
+    }
+    .page-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0 0 24px;
+    }
+
+    /*FORMS*/
+    .ft-input {
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      color: var(--text-primary);
+      width: 100%;
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .ft-input:focus { border-color: var(--accent); }
+    .ft-btn {
+      background: linear-gradient(135deg, #7c3aed, #6d28d9);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .ft-btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .ft-btn:active { transform: translateY(0); }
+
+    /*BADGES*/
+    .ft-badge {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+    .ft-badge-income { background: var(--income-bg); color: var(--income-text); }
+    .ft-badge-expense { background: var(--expense-bg); color: var(--expense-text); }
+    .ft-badge-success { background: #dcfce7; color: #16a34a; }
+    .ft-badge-warning { background: #fef9c3; color: #854d0e; }
+    .ft-badge-danger { background: #fee2e2; color: #dc2626; }
+
+    /*FLASH MESSAGES*/
+    .ft-alert {
+      margin: 12px 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      border: 1px solid transparent;
+    }
+    .ft-alert-success { background: #dcfce7; color: #166534; border-color: #bbf7d0; }
+    .ft-alert-danger { background: #fee2e2; color: #991b1b; border-color: #fecaca; }
+
+    /*THEME TOGGLE*/
+    .theme-toggle {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.06);
+      border: none;
+      cursor: pointer;
+      width: 100%;
+      margin-bottom: 6px;
+      transition: background 0.2s;
+    }
+    .theme-toggle:hover { background: rgba(255,255,255,0.1); }
+    .theme-toggle i { font-size: 17px; color: rgba(255,255,255,0.5); }
+    .theme-toggle span { font-size: 13px; color: rgba(255,255,255,0.5); }
+
+    /*SCROLLBAR*/
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+  </style>
+</head>
+<body>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="ft-alert ft-alert-{{ category }} d-flex justify-content-between align-items-center" style="position:fixed;top:16px;right:16px;z-index:999;min-width:280px;box-shadow:var(--shadow-md);">
+          <span>{{ message }}</span>
+          <button onclick="this.parentElement.remove()" style="background:none;border:none;cursor:pointer;font-size:16px;line-height:1;color:inherit;opacity:0.6;">✕</button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    //THEME SYSTEM
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      const icon = document.getElementById('theme-icon');
+      const label = document.getElementById('theme-label');
+      if (icon) icon.className = theme === 'dark' ? 'ti ti-sun' : 'ti ti-moon';
+      if (label) label.innerText = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+    }
+
+    function toggleTheme() {
+      const current = localStorage.getItem('theme') || 'light';
+      const next = current === 'light' ? 'dark' : 'light';
+      localStorage.setItem('theme', next);
+      applyTheme(next);
+    }
+
+    // Apply saved theme on load
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    applyTheme(savedTheme);
+  </script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">
+      <i class="ti ti-chart-pie" style="color:white;font-size:18px;"></i>
+    </div>
+    <span class="sidebar-logo-text">FinTrack</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">MENU</div>
+    <a href="{{ url_for('transactions.index') }}" class="sidebar-link">
+      <i class="ti ti-layout-dashboard"></i><span>Dashboard</span>
+    </a>
+    <a href="{{ url_for('transactions.list_transactions') }}" class="sidebar-link">
+      <i class="ti ti-arrows-exchange"></i><span>Transaksi</span>
+    </a>
+    <a href="{{ url_for('budget.index') }}" class="sidebar-link">
+      <i class="ti ti-wallet"></i><span>Budget</span>
+    </a>
+    <a href="{{ url_for('goals.index') }}" class="sidebar-link active">
+      <i class="ti ti-target"></i><span>Goals</span>
+    </a>
+    <a href="{{ url_for('ai_advisor.index') }}" class="sidebar-link">
+      <i class="ti ti-sparkles"></i><span>AI Advisor</span>
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">{{ current_user.name[0].upper() }}</div>
+      <div>
+        <div style="color:white;font-size:12px;font-weight:500;">{{ current_user.name }}</div>
+        <div style="color:rgba(255,255,255,0.4);font-size:10px;">Personal Account</div>
+      </div>
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()">
+      <i class="ti ti-moon" id="theme-icon"></i>
+      <span id="theme-label">Dark Mode</span>
+    </button>
+    <a href="{{ url_for('auth.logout') }}" class="sidebar-link" style="margin-bottom:0;">
+      <i class="ti ti-logout"></i><span>Logout</span>
+    </a>
+  </div>
+</div>
+
+<div class="main-content">
+  <h4 class="page-title">Savings Goals</h4>
+  <p class="page-subtitle">Pantau progress tabunganmu</p>
+
+  <div class="ft-card mb-4">
+    <div class="ft-card-title"><i class="ti ti-plus"></i> Tambah Goal Baru</div>
+    <form method="POST">
+      <div class="row g-2">
+        <div class="col-md-4">
+          <input type="text" name="name" class="ft-input" placeholder="Nama goal (e.g. Laptop)" required>
+        </div>
+        <div class="col-md-3">
+          <input type="number" name="target_amount" class="ft-input" placeholder="Target (Rp)" required>
+        </div>
+        <div class="col-md-3">
+          <input type="number" name="current_amount" class="ft-input" placeholder="Tabungan saat ini (Rp)">
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="ft-btn w-100">+ Tambah</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  {% if goals %}
+    <div class="row g-3">
+      {% for goal in goals %}
+      <div class="col-md-6">
+        <div class="ft-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span style="font-size:14px;font-weight:600;color:var(--text-primary);">{{ goal.name }}</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              {% if goal.progress_percent >= 100 %}
+                <span class="ft-badge ft-badge-success">Tercapai! 🎉</span>
+              {% elif goal.progress_percent >= 75 %}
+                <span class="ft-badge" style="background:var(--accent-light);color:var(--accent);">Hampir!</span>
+              {% else %}
+                <span class="ft-badge" style="background:var(--border-color);color:var(--text-secondary);">On Track</span>
+              {% endif %}
+              <a href="{{ url_for('goals.delete_goal', id=goal.id) }}"
+                 onclick="return confirm('Hapus goal ini?')"
+                 style="width:28px;height:28px;border-radius:8px;background:var(--expense-bg);display:flex;align-items:center;justify-content:center;text-decoration:none;">
+                <i class="ti ti-trash" style="color:var(--expense-text);font-size:13px;"></i>
+              </a>
+            </div>
+          </div>
+
+          <div style="height:8px;background:var(--border-color);border-radius:4px;margin-bottom:8px;overflow:hidden;">
+            <div style="height:100%;border-radius:4px;width:{{ [goal.progress_percent, 100]|min }}%;background:{% if goal.progress_percent >= 100 %}var(--income-text){% elif goal.progress_percent >= 75 %}var(--accent){% else %}#6366f1{% endif %};transition:width 0.5s ease;"></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);margin-bottom:12px;">
+            <span>Rp {{ "{:,.0f}".format(goal.current_amount) }}</span>
+            <span>{{ goal.progress_percent }}% dari Rp {{ "{:,.0f}".format(goal.target_amount) }}</span>
+          </div>
+
+          <form method="POST" action="{{ url_for('goals.update_goal', id=goal.id) }}" style="display:flex;gap:8px;">
+            <input type="number" name="current_amount" class="ft-input" placeholder="Update jumlah tabungan" value="{{ goal.current_amount|int }}" style="flex:1;">
+            <button type="submit" class="ft-btn" style="white-space:nowrap;">Update</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="ft-card" style="text-align:center;padding:40px;color:var(--text-muted);">
+      <i class="ti ti-target" style="font-size:32px;display:block;margin-bottom:8px;color:var(--border-color);"></i>
+      Belum ada goals. Tambahkan goal pertamamu!
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

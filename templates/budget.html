@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <div class="sidebar-logo-icon">
+      <i class="ti ti-chart-pie" style="color:white;font-size:18px;"></i>
+    </div>
+    <span class="sidebar-logo-text">FinTrack</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section-label">MENU</div>
+    <a href="{{ url_for('transactions.index') }}" class="sidebar-link">
+      <i class="ti ti-layout-dashboard"></i><span>Dashboard</span>
+    </a>
+    <a href="{{ url_for('transactions.list_transactions') }}" class="sidebar-link">
+      <i class="ti ti-arrows-exchange"></i><span>Transaksi</span>
+    </a>
+    <a href="{{ url_for('budget.index') }}" class="sidebar-link active">
+      <i class="ti ti-wallet"></i><span>Budget</span>
+    </a>
+    <a href="{{ url_for('goals.index') }}" class="sidebar-link">
+      <i class="ti ti-target"></i><span>Goals</span>
+    </a>
+    <a href="{{ url_for('ai_advisor.index') }}" class="sidebar-link">
+      <i class="ti ti-sparkles"></i><span>AI Advisor</span>
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar">{{ current_user.name[0].upper() }}</div>
+      <div>
+        <div style="color:white;font-size:12px;font-weight:500;">{{ current_user.name }}</div>
+        <div style="color:rgba(255,255,255,0.4);font-size:10px;">Personal Account</div>
+      </div>
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()">
+      <i class="ti ti-moon" id="theme-icon"></i>
+      <span id="theme-label">Dark Mode</span>
+    </button>
+    <a href="{{ url_for('auth.logout') }}" class="sidebar-link" style="margin-bottom:0;">
+      <i class="ti ti-logout"></i><span>Logout</span>
+    </a>
+  </div>
+</div>
+
+<div class="main-content">
+  <h4 class="page-title">Budget Planner</h4>
+  <p class="page-subtitle">Atur batas pengeluaran keseluruhan</p>
+
+  <div class="ft-card mb-4">
+    <div class="ft-card-title"><i class="ti ti-plus"></i> Set Budget Baru</div>
+    <form method="POST">
+      <div class="row g-2">
+        <div class="col-md-5">
+          <select name="category" class="ft-input">
+            {% for cat in categories %}
+            <option>{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-5">
+          <input type="number" name="limit_amount" class="ft-input" placeholder="Limit budget (Rp)" required>
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="ft-btn w-100">Simpan</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  {% if budgets %}
+    <div class="row g-3">
+      {% for b in budgets %}
+      <div class="col-md-6">
+        <div class="ft-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span style="font-size:14px;font-weight:600;color:var(--text-primary);">{{ b.category }}</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              {% if b.percent_used >= 100 %}
+                <span class="ft-badge ft-badge-danger">Over Budget!</span>
+              {% elif b.percent_used >= 80 %}
+                <span class="ft-badge ft-badge-warning">Hampir Habis</span>
+              {% else %}
+                <span class="ft-badge ft-badge-success">Aman</span>
+              {% endif %}
+              <a href="{{ url_for('budget.delete_budget', id=b.id) }}"
+                 onclick="return confirm('Hapus budget ini?')"
+                 style="width:28px;height:28px;border-radius:8px;background:var(--expense-bg);display:flex;align-items:center;justify-content:center;text-decoration:none;">
+                <i class="ti ti-trash" style="color:var(--expense-text);font-size:13px;"></i>
+              </a>
+            </div>
+          </div>
+
+          <div style="height:8px;background:var(--border-color);border-radius:4px;margin-bottom:8px;overflow:hidden;">
+            <div style="height:100%;border-radius:4px;width:{{ [b.percent_used, 100]|min }}%;background:{% if b.percent_used >= 100 %}#dc2626{% elif b.percent_used >= 80 %}#f59e0b{% else %}var(--accent){% endif %};transition:width 0.5s ease;"></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted);">
+            <span>Terpakai: Rp {{ "{:,.0f}".format(b.spent) }}</span>
+            <span>{{ b.percent_used }}% dari Rp {{ "{:,.0f}".format(b.limit_amount) }}</span>
+          </div>
+          {% if b.remaining >= 0 %}
+            <div style="font-size:12px;color:var(--income-text);margin-top:4px;font-weight:500;">Sisa: Rp {{ "{:,.0f}".format(b.remaining) }}</div>
+          {% else %}
+            <div style="font-size:12px;color:var(--expense-text);margin-top:4px;font-weight:500;">Melebihi: Rp {{ "{:,.0f}".format(b.remaining|abs) }}</div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="ft-card" style="text-align:center;padding:40px;color:var(--text-muted);">
+      <i class="ti ti-wallet" style="font-size:32px;display:block;margin-bottom:8px;color:var(--border-color);"></i>
+      Belum ada budget bulan ini.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
